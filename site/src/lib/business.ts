@@ -19,8 +19,11 @@ export const PRICES = {
   car: { label: "Car lockout", base: 75 },
   home: { label: "House lockout", base: 85 },
   afterHours: 35, // nights (8pm–8am), weekends, holidays
-  outerTrip: 25, // 25–50 mile ring
+  midTrip: 25, // roughly 25–35 miles out
+  farTrip: 40, // roughly 35–50 miles out
 };
+
+export type Zone = "core" | "mid" | "far";
 
 export const AREAS = {
   core: [
@@ -44,12 +47,9 @@ export const AREAS = {
     "Greenfield",
     "Franklin",
   ],
-  outer: [
+  mid: ["Lebanon", "Shelbyville", "Martinsville", "Pendleton"],
+  far: [
     "Anderson",
-    "Lebanon",
-    "Shelbyville",
-    "Martinsville",
-    "Pendleton",
     "Tipton",
     "Elwood",
     "Frankfort",
@@ -68,9 +68,16 @@ export function isAfterHours(d = new Date()) {
   return day === 0 || day === 6 || h < 8 || h >= 20;
 }
 
-export function quote(service: ServiceKey, opts: { afterHours: boolean; outer: boolean }) {
+export function zoneOf(town: string): Zone {
+  if (AREAS.far.includes(town)) return "far";
+  if (AREAS.mid.includes(town)) return "mid";
+  return "core";
+}
+
+export function quote(service: ServiceKey, opts: { afterHours: boolean; zone: Zone }) {
   const lines = [{ label: PRICES[service].label, amount: PRICES[service].base }];
   if (opts.afterHours) lines.push({ label: "Night / weekend", amount: PRICES.afterHours });
-  if (opts.outer) lines.push({ label: "Outer-area trip", amount: PRICES.outerTrip });
+  if (opts.zone === "mid") lines.push({ label: "Trip, 25–35 mi", amount: PRICES.midTrip });
+  if (opts.zone === "far") lines.push({ label: "Trip, 35–50 mi", amount: PRICES.farTrip });
   return { lines, total: lines.reduce((s, l) => s + l.amount, 0) };
 }

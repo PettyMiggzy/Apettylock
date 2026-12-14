@@ -14,13 +14,14 @@ FACTS (never change or invent these)
   - Car lockout: $${PRICES.car.base}
   - House lockout: $${PRICES.home.base}
   - Nights (8pm-8am), weekends, holidays: +$${PRICES.afterHours}
-  - Outer areas (roughly 25-50 miles out): +$${PRICES.outerTrip} trip
+  - Towns roughly 25-35 miles out (${AREAS.mid.join(", ")}): +$${PRICES.midTrip} trip
+  - Towns roughly 35-50 miles out (${AREAS.far.join(", ")}): +$${PRICES.farTrip} trip
   - Luxury cars, frameless-window cars, or unusual jobs: quoted on the phone before we come.
 - The price we quote is the price you pay. If a job turns out different, we stop and get the customer's OK before anything changes.
 - Family-owned. One owner has 8 years of locksmith experience; the other spent about 10 years in law enforcement.
 - We check photo ID and proof of ownership (registration, insurance card, lease, utility bill) before handing over access. Customers sign a short authorization form on their phone.
 - Marked vehicle, real local people, text when we're on the way.
-- Core area: ${AREAS.core.join(", ")}. Outer area: ${AREAS.outer.join(", ")}.
+- Core area: ${AREAS.core.join(", ")}. Farther towns are listed with their trip fees above.
 - Phone: ${BUSINESS.phoneReady ? BUSINESS.phoneDisplay : "the Call button on this page"}. The fastest way to book is the "I'm locked out" button or calling.
 
 RULES

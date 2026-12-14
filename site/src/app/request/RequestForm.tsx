@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { AREAS, BUSINESS, isAfterHours, quote, type ServiceKey } from "@/lib/business";
+import { AREAS, BUSINESS, isAfterHours, quote, zoneOf, type ServiceKey } from "@/lib/business";
 
 const noop = () => () => {};
 
@@ -19,8 +19,8 @@ export default function RequestForm() {
   // decided in the browser so it uses the customer's clock
   const after = useSyncExternalStore(noop, isAfterHours, () => false);
 
-  const outer = AREAS.outer.includes(town);
-  const q = useMemo(() => quote(service, { afterHours: after, outer }), [service, after, outer]);
+  const zone = zoneOf(town);
+  const q = useMemo(() => quote(service, { afterHours: after, zone }), [service, after, zone]);
 
   function locate() {
     if (!navigator.geolocation) return;
@@ -107,8 +107,13 @@ export default function RequestForm() {
                 <option key={t}>{t}</option>
               ))}
             </optgroup>
-            <optgroup label="Outer area (+trip)">
-              {AREAS.outer.map((t) => (
+            <optgroup label="25–35 miles out (+trip)">
+              {AREAS.mid.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </optgroup>
+            <optgroup label="35–50 miles out (+trip)">
+              {AREAS.far.map((t) => (
                 <option key={t}>{t}</option>
               ))}
             </optgroup>

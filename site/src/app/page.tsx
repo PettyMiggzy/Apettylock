@@ -32,7 +32,7 @@ const STEPS = [
 const FAQ = [
   {
     q: "Is $75 really the whole price?",
-    a: `Yes. A daytime car lockout in our core area is $${PRICES.car.base}, all-in. Nights, weekends and holidays add $${PRICES.afterHours}. Outer towns add a $${PRICES.outerTrip} trip. We tell you the total before we come. If something about the job changes, we stop and ask before anything else happens.`,
+    a: `Yes. A daytime car lockout in our core area is $${PRICES.car.base}, all-in. Nights, weekends and holidays add $${PRICES.afterHours}. Towns about 25–35 miles out add a $${PRICES.midTrip} trip, and 35–50 miles out add $${PRICES.farTrip}. We tell you the total before we come. If something about the job changes, we stop and ask before anything else happens.`,
   },
   {
     q: "Why do you need my ID?",
@@ -126,12 +126,12 @@ export default function Home() {
                 title="The other guys"
                 tone="bad"
                 lines={[
-                  ["“Service call” on the phone", "$19"],
-                  ["Lockout fee (surprise)", "$99.99"],
-                  ["“Emergency” fee", "$50"],
-                  ["Unmarked car, no ID", "free"],
+                  ["“Service call” online", "$19"],
+                  ["“Labor” you hear about on site", "$111+"],
+                  ["Wait for a call center to send someone", "49 min"],
+                  ["Business address on the receipt", "none"],
                 ]}
-                total="$168.99+"
+                total="$130+ (Indy average)"
               />
               <Receipt
                 title="A Petty Locksmith"
@@ -163,7 +163,8 @@ export default function Home() {
                   <h3 className="font-display text-xl font-bold">Add-ons (the honest kind)</h3>
                   <ul className="mt-4 space-y-3 text-sm text-cream/80">
                     <li className="flex justify-between"><span>Nights 8pm–8am, weekends, holidays</span><b className="text-gold-light">+${PRICES.afterHours}</b></li>
-                    <li className="flex justify-between"><span>Outer towns (25–50 mi)</span><b className="text-gold-light">+${PRICES.outerTrip}</b></li>
+                    <li className="flex justify-between"><span>Towns 25–35 mi out</span><b className="text-gold-light">+${PRICES.midTrip}</b></li>
+                    <li className="flex justify-between"><span>Towns 35–50 mi out</span><b className="text-gold-light">+${PRICES.farTrip}</b></li>
                     <li className="flex justify-between"><span>Kids or pets locked in</span><b className="text-gold-light">front of the line</b></li>
                   </ul>
                 </div>
@@ -244,14 +245,18 @@ export default function Home() {
               Indy and <span className="gold-text">50 miles out</span>
             </h2>
             <p className="mt-2 text-cream/70">From downtown to the burbs. If you&apos;re close, we&apos;re closer.</p>
-            <div className="mt-8 grid gap-8 md:grid-cols-2">
+            <div className="mt-8 grid gap-8 md:grid-cols-3">
               <div>
                 <p className="text-sm font-semibold uppercase tracking-widest text-gold-light">Core area, no trip fee</p>
                 <p className="mt-3 leading-7 text-cream/85">{AREAS.core.join(" · ")}</p>
               </div>
               <div>
-                <p className="text-sm font-semibold uppercase tracking-widest text-gold-light">Outer area, +${PRICES.outerTrip}</p>
-                <p className="mt-3 leading-7 text-cream/85">{AREAS.outer.join(" · ")}</p>
+                <p className="text-sm font-semibold uppercase tracking-widest text-gold-light">25–35 mi, +${PRICES.midTrip}</p>
+                <p className="mt-3 leading-7 text-cream/85">{AREAS.mid.join(" · ")}</p>
+              </div>
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-widest text-gold-light">35–50 mi, +${PRICES.farTrip}</p>
+                <p className="mt-3 leading-7 text-cream/85">{AREAS.far.join(" · ")}</p>
               </div>
             </div>
           </div>
