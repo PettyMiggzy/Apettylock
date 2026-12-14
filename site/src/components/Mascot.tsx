@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { BUSINESS } from "@/lib/business";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -98,6 +99,7 @@ export default function Mascot() {
   const listRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const greeted = useRef(false);
+  const pathname = usePathname();
   const [clipIdx, setClipIdx] = useState(0);
   const lineIdx = useRef(0);
   const reduced = useReducedMotion();
@@ -127,6 +129,22 @@ export default function Mascot() {
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
   }, [msgs, busy]);
+
+  function closePanel() {
+    setOpen(false);
+    audioRef.current?.pause();
+    videoRef.current?.pause();
+    setShowVideo(false);
+  }
+
+  // moving to another page closes the chat so the new page isn't hidden behind it
+  const lastPath = useRef(pathname);
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    const t = setTimeout(closePanel, 0);
+    return () => clearTimeout(t);
+  }, [pathname]);
 
   function openPanel() {
     setOpen(true);
@@ -229,12 +247,7 @@ export default function Mascot() {
               </button>
             </div>
             <button
-              onClick={() => {
-                setOpen(false);
-                audioRef.current?.pause();
-                videoRef.current?.pause();
-                setShowVideo(false);
-              }}
+              onClick={closePanel}
               className="absolute right-3 top-3 rounded-full bg-black/60 px-3 py-1 text-sm text-cream"
               aria-label="Close chat"
             >
@@ -276,7 +289,7 @@ export default function Mascot() {
             <a href={BUSINESS.phoneHref} className="btn-gold rounded-xl py-2 text-center text-sm font-bold">
               Call now
             </a>
-            <Link href="/request" className="btn-ghost rounded-xl py-2 text-center text-sm font-semibold">
+            <Link href="/request" onClick={closePanel} className="btn-ghost rounded-xl py-2 text-center text-sm font-semibold">
               I&apos;m locked out
             </Link>
           </div>
