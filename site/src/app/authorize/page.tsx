@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AuthorizeForm from "./AuthorizeForm";
@@ -21,7 +22,9 @@ export default function AuthorizePage() {
           <p className="mt-2 text-cream/70">
             Takes about a minute. It protects you and us, and it means we can get you back in faster when we pull up.
           </p>
-          <AuthorizeForm />
+          <Suspense fallback={<p className="mt-8 text-cream/60">Loading the form…</p>}>
+            <AuthorizeForm />
+          </Suspense>
         </div>
       </main>
       <Footer />

@@ -51,6 +51,12 @@ export default function RequestForm() {
     .join("\n");
 
   const smsHref = `${BUSINESS.smsHref}?&body=${encodeURIComponent(message)}`;
+  const authorizeHref = `/authorize?${new URLSearchParams({
+    service,
+    price: String(q.total),
+    ...(name.trim() ? { name: name.trim() } : {}),
+    ...(callback.trim() ? { phone: callback.trim() } : {}),
+  })}`;
   const ready = name.trim() && callback.trim() && (where.trim() || coords);
 
   return (
@@ -180,7 +186,7 @@ export default function RequestForm() {
       {!ready && <p className="text-center text-xs text-cream/50">Add your name, number and location to send.</p>}
       <p className="text-center text-xs text-cream/50">
         Want to save time on arrival?{" "}
-        <Link href="/authorize" className="text-gold-light underline">
+        <Link href={authorizeHref} className="text-gold-light underline">
           Sign the service authorization now
         </Link>
         .

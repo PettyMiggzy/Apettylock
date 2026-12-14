@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   }
   const str = (v: unknown, n = 200) => (typeof v === "string" ? v.slice(0, n) : "");
   const sig = str(b.signature, 300_000);
-  if (!str(b.name) || !str(b.phone) || !sig.startsWith("data:image/png;base64,") || !b.owner || !b.risks || !b.price) {
+  if (!str(b.name) || !str(b.phone) || !sig.startsWith("data:image/png;base64,") || !b.owner || !b.risks || !b.price_ok || !str(b.quoted_price)) {
     return new Response(null, { status: 400 });
   }
 
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
     plate: str(b.plate, 20),
     address: str(b.address),
     relation: str(b.relation, 20),
-    quoted_price: str(b.price, 20),
+    quoted_price: str(b.quoted_price, 20),
     accepted_owner: true,
     accepted_risks: true,
     accepted_price: true,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 const RISKS = [
   "Light scuffs or marks on paint, trim, door frame or weather stripping",
@@ -13,16 +14,19 @@ const RISKS = [
 type Status = "idle" | "saving" | "saved" | "local";
 
 export default function AuthorizeForm() {
-  const [f, setF] = useState({
-    name: "",
-    phone: "",
-    service: "car",
+  // the request page links here with the quote and the customer's details filled in
+  const q = useSearchParams();
+  const [f, setF] = useState(() => ({
+    name: q.get("name")?.slice(0, 200) ?? "",
+    phone: q.get("phone")?.slice(0, 40) ?? "",
+    service: q.get("service") === "home" ? "home" : "car",
     vehicle: "",
     plate: "",
     address: "",
     relation: "owner",
-    price: "",
-  });
+    price: (q.get("price") ?? "").replace(/[^0-9.]/g, "").slice(0, 8),
+  }));
+  const quoted = Boolean(q.get("price"));
   const [checks, setChecks] = useState({ owner: false, risks: false, price: false });
   const [status, setStatus] = useState<Status>("idle");
   const [signedAt, setSignedAt] = useState("");
@@ -73,7 +77,7 @@ export default function AuthorizeForm() {
     setF((s) => ({ ...s, [k]: e.target.value }));
 
   const ready =
-    f.name.trim() && f.phone.trim() && checks.owner && checks.risks && checks.price && hasSig;
+    f.name.trim() && f.phone.trim() && f.price.trim() && checks.owner && checks.risks && checks.price && hasSig;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -81,7 +85,13 @@ export default function AuthorizeForm() {
     setStatus("saving");
     const at = new Date().toISOString();
     setSignedAt(at);
-    const payload = { ...f, ...checks, signature: canvas.current!.toDataURL("image/png"), signed_at: at };
+    const payload = {
+      ...f,
+      quoted_price: f.price,
+      owner: checks.owner,
+      risks: checks.risks,
+      price_ok: checks.price,
+      signature: canvas.current!.toDataURL("image/png"), signed_at: at };
     try {
       const res = await fetch("/api/authorize", {
         method: "POST",
@@ -142,7 +152,22 @@ export default function AuthorizeForm() {
             </select>
           </div>
         )}
-        <input value={f.price} onChange={set("price")} placeholder="Quoted total price ($)" inputMode="decimal" className="mt-3 w-full rounded-xl bg-smoke px-3 py-3" />
+        <label className="mt-3 block">
+          <span className="mb-1 block text-xs uppercase tracking-widest text-gold-light">
+            {quoted ? "Your quoted total (all-in)" : "Quoted total price, all-in"}
+          </span>
+          <span className="flex items-center rounded-xl bg-smoke px-3 focus-within:ring-1 focus-within:ring-gold">
+            <span className="text-lg font-bold text-gold-light">$</span>
+            <input
+              required
+              value={f.price}
+              onChange={(e) => setF((s) => ({ ...s, price: e.target.value.replace(/[^0-9.]/g, "").slice(0, 8) }))}
+              placeholder="The total we quoted you"
+              inputMode="decimal"
+              className="w-full bg-transparent px-2 py-3 text-lg font-bold outline-none"
+            />
+          </span>
+        </label>
       </Section>
 
       <Section title="3. The fine print, in plain English">
