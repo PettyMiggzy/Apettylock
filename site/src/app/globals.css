@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #07060a;
+  --color-coal: #121018;
+  --color-smoke: #1b1724;
+  --color-gold: #d9b45a;
+  --color-gold-light: #f3d98b;
+  --color-gold-dark: #9c7a2c;
+  --color-violet: #6b34b0;
+  --color-violet-deep: #2a1245;
+  --color-cream: #f4ecdc;
+  --font-display: var(--font-cinzel);
+  --font-sans: var(--font-inter);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+/* the purple haze from the logo, used behind sections */
+.haze {
+  background:
+    radial-gradient(60% 50% at 50% 40%, rgba(107, 52, 176, 0.35), transparent 70%),
+    radial-gradient(40% 40% at 85% 80%, rgba(107, 52, 176, 0.18), transparent 70%),
+    var(--color-ink);
+}
+
+.gold-text {
+  background: linear-gradient(180deg, #fff1c4 0%, #e8c46b 45%, #a77f2a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-border {
+  border: 1px solid rgba(217, 180, 90, 0.35);
+}
+
+.btn-gold {
+  background: linear-gradient(180deg, #f6dc8f 0%, #d9b45a 50%, #a9822e 100%);
+  color: #120d05;
+  box-shadow: 0 0 0 1px rgba(255, 233, 170, 0.4) inset, 0 10px 30px -10px rgba(217, 180, 90, 0.6);
+}
+.btn-gold:hover {
+  filter: brightness(1.08);
+}
+
+.btn-ghost {
+  border: 1px solid rgba(217, 180, 90, 0.5);
+  color: var(--color-gold-light);
+}
+.btn-ghost:hover {
+  background: rgba(217, 180, 90, 0.08);
+}
+
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(1deg);
+  }
+}
+.floaty {
+  animation: floaty 4s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.glow {
+  animation: glow 3s ease-in-out infinite;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pop {
+  animation: pop 0.35s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floaty,
+  .glow,
+  .pop {
+    animation: none;
+  }
+}

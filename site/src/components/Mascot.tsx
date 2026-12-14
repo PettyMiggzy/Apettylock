@@ -1,0 +1,258 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { BUSINESS } from "@/lib/business";
+
+type Msg = { role: "user" | "assistant"; content: string };
+type Pose = "padlock" | "sideeye" | "talking" | "thumbsup";
+
+const GREETING =
+  "Locked out? Couldn't be us. But I got you. Car or house? Tell me where you're at.";
+
+const QUICK = [
+  "I'm locked out of my car",
+  "I'm locked out of my house",
+  "How much is it really?",
+  "Kid or pet locked in the car",
+];
+
+const TEASERS = [
+  "Locked out? Couldn't be us.",
+  "$19 service call? Be serious.",
+  "Psst. Our price is the price.",
+];
+
+export default function Mascot() {
+  const [open, setOpen] = useState(false);
+  const [teaser, setTeaser] = useState<string | null>(null);
+  const [pose, setPose] = useState<Pose>("padlock");
+  const [showVideo, setShowVideo] = useState(false);
+  const [voice, setVoice] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [input, setInput] = useState("");
+  const [msgs, setMsgs] = useState<Msg[]>([{ role: "assistant", content: GREETING }]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const greeted = useRef(false);
+
+  // little speech bubble that pops up before anyone clicks
+  useEffect(() => {
+    let i = 0;
+    const show = () => {
+      setTeaser(TEASERS[i % TEASERS.length]);
+      i++;
+      setTimeout(() => setTeaser(null), 5000);
+    };
+    const first = setTimeout(show, 1800);
+    const loop = setInterval(show, 20000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(loop);
+    };
+  }, []);
+
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
+  }, [msgs, busy]);
+
+  function openPanel() {
+    setOpen(true);
+    setTeaser(null);
+    if (!greeted.current) {
+      greeted.current = true;
+      setShowVideo(true); // the click counts as a user gesture, so sound is allowed
+    }
+  }
+
+  async function speak(text: string) {
+    if (!voice) return;
+    try {
+      const res = await fetch("/api/speak", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      if (!res.ok) return;
+      const url = URL.createObjectURL(await res.blob());
+      audioRef.current?.pause();
+      const a = new Audio(url);
+      audioRef.current = a;
+      setPose("talking");
+      a.onended = () => setPose("sideeye");
+      await a.play();
+    } catch {
+      setPose("sideeye");
+    }
+  }
+
+  async function send(text: string) {
+    const t = text.trim();
+    if (!t || busy) return;
+    const next: Msg[] = [...msgs, { role: "user", content: t }];
+    setMsgs(next);
+    setInput("");
+    setBusy(true);
+    setPose("talking");
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: next.filter((m, i) => i > 0 || m.role === "user") }),
+      });
+      const data = await res.json();
+      const reply: string = String(data.reply ?? "").replace(/[*_#`]/g, "");
+      setMsgs((m) => [...m, { role: "assistant", content: reply }]);
+      setPose(/book|button|call|on the way|got you/i.test(reply) ? "thumbsup" : "sideeye");
+      speak(reply);
+    } catch {
+      setMsgs((m) => [
+        ...m,
+        { role: "assistant", content: "Signal's acting petty. Tap Call and talk to a human." },
+      ]);
+      setPose("sideeye");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3">
+      {open && (
+        <div className="pop gold-border flex h-[min(640px,calc(100dvh-7rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl bg-coal/95 shadow-2xl shadow-black/60 backdrop-blur">
+          <div className="haze relative flex h-44 shrink-0 items-end justify-center overflow-hidden">
+            {showVideo ? (
+              <video
+                ref={videoRef}
+                src="/video/greeting.mp4"
+                poster="/video/greeting-poster.jpg"
+                autoPlay
+                playsInline
+                onEnded={() => {
+                  setShowVideo(false);
+                  setPose("sideeye");
+                }}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={`/img/mascot-${pose}.webp`}
+                alt="Petty, the A Petty Locksmith padlock mascot"
+                className="floaty h-[115%] w-auto object-contain"
+              />
+            )}
+            <div className="absolute left-3 top-3 flex gap-2">
+              <button
+                onClick={() => {
+                  setVoice((v) => !v);
+                  audioRef.current?.pause();
+                }}
+                className="rounded-full bg-black/60 px-3 py-1 text-xs text-gold-light"
+                aria-label={voice ? "Mute Petty" : "Unmute Petty"}
+              >
+                {voice ? "🔊 Voice on" : "🔇 Voice off"}
+              </button>
+            </div>
+            <button
+              onClick={() => {
+                setOpen(false);
+                audioRef.current?.pause();
+                videoRef.current?.pause();
+                setShowVideo(false);
+              }}
+              className="absolute right-3 top-3 rounded-full bg-black/60 px-3 py-1 text-sm text-cream"
+              aria-label="Close chat"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4 text-sm">
+            {msgs.map((m, i) => (
+              <div key={i} className={m.role === "user" ? "flex justify-end" : "flex"}>
+                <p
+                  className={
+                    m.role === "user"
+                      ? "max-w-[85%] rounded-2xl rounded-br-sm bg-gold/90 px-3 py-2 text-ink"
+                      : "max-w-[85%] rounded-2xl rounded-bl-sm bg-smoke px-3 py-2"
+                  }
+                >
+                  {m.content}
+                </p>
+              </div>
+            ))}
+            {busy && <p className="text-xs text-gold-light/70">Petty is typing… dramatically.</p>}
+            {msgs.length < 3 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {QUICK.map((q) => (
+                  <button
+                    key={q}
+                    onClick={() => send(q)}
+                    className="btn-ghost rounded-full px-3 py-1 text-xs"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 px-4 pb-2">
+            <a href={BUSINESS.phoneHref} className="btn-gold rounded-xl py-2 text-center text-sm font-bold">
+              Call now
+            </a>
+            <Link href="/request" className="btn-ghost rounded-xl py-2 text-center text-sm font-semibold">
+              I&apos;m locked out
+            </Link>
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(input);
+            }}
+            className="flex gap-2 border-t border-white/10 p-3"
+          >
+            <input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Talk to Petty…"
+              maxLength={500}
+              className="flex-1 rounded-xl bg-smoke px-3 py-2 text-sm outline-none placeholder:text-cream/40 focus:ring-1 focus:ring-gold"
+            />
+            <button disabled={busy} className="btn-gold rounded-xl px-4 text-sm font-bold disabled:opacity-50">
+              Send
+            </button>
+          </form>
+        </div>
+      )}
+
+      {!open && (
+        <div className="flex items-end gap-2">
+          {teaser && (
+            <button
+              onClick={openPanel}
+              className="pop gold-border mb-10 max-w-[200px] rounded-2xl rounded-br-sm bg-coal/95 px-3 py-2 text-left text-sm shadow-xl"
+            >
+              {teaser}
+            </button>
+          )}
+          <button
+            onClick={openPanel}
+            aria-label="Chat with Petty, our mascot"
+            className="group relative h-20 w-20 sm:h-28 sm:w-28"
+          >
+            <span className="glow absolute inset-2 rounded-full bg-violet/50 blur-2xl" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/img/mascot-padlock.webp"
+              alt=""
+              className="floaty relative h-full w-full object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] transition group-hover:scale-105"
+            />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
