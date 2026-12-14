@@ -53,7 +53,7 @@ From review sites and news reports ([Trustpilot reviews](https://www.trustpilot.
 - A **written, all-in quote before work starts**, including trip fee, after-hours fee and tax ([Ohio AG](https://ohioattorneygeneral.gov/Media/Newsletters/Consumer-Advocate/August-2016/Beware-Searching-for-Local-Locksmiths-May-Lead))
 - A locksmith who **asks for proof of ownership**, which the FTC says a legitimate locksmith should do ([FTC archive](https://webarchive.library.unt.edu/web/20130219193636/http://www.consumer.ftc.gov/articles/0089-finding-locksmith))
 
-> **(our call) Your whole brand promise should answer this list:** *"The price we quote is the price you pay. Real local guys, branded truck, ID at the door, text when we're on the way."*
+> **(our call) Your whole brand promise should answer this list:** *"The price we quote is the price you pay. Real local guys, marked car, ID at the door, text when we're on the way."*
 
 ---
 
