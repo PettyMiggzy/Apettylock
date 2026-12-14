@@ -17,11 +17,73 @@ const QUICK = [
   "Kid or pet locked in the car",
 ];
 
-const TEASERS = [
-  "Locked out? Couldn't be us.",
-  "$19 service call? Be serious.",
-  "Psst. Our price is the price.",
+// Petty's little "life" loop: each clip comes with lines that fit what he's doing.
+const CLIPS = [
+  {
+    src: "/video/petty-rekey.mp4",
+    poster: "/video/petty-rekey.jpg",
+    doing: "rekeying a lock",
+    lines: ["Rekeying this one real quick. Yours next?", "Locked out? Couldn't be us."],
+  },
+  {
+    src: "/video/petty-idle.mp4",
+    poster: "/video/petty-idle.jpg",
+    doing: "waiting on you",
+    lines: ["Psst. Our price is the price.", "Need in? I'm right here."],
+  },
+  {
+    src: "/video/petty-keys.mp4",
+    poster: "/video/petty-keys.jpg",
+    doing: "showing off",
+    lines: ["$19 service call? Be serious.", "Keys in the car again? I don't judge. Much."],
+  },
 ];
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReduced(mq.matches);
+    mq.addEventListener("change", update);
+    const t = setTimeout(update, 0);
+    return () => {
+      clearTimeout(t);
+      mq.removeEventListener("change", update);
+    };
+  }, []);
+  return reduced;
+}
+
+// Plays the clips one after another, forever, muted.
+function LifeLoop({
+  clip,
+  onEnded,
+  className,
+  still,
+}: {
+  clip: (typeof CLIPS)[number];
+  onEnded: () => void;
+  className: string;
+  still: boolean;
+}) {
+  if (still) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={clip.poster} alt="" className={className} />;
+  }
+  return (
+    <video
+      key={clip.src}
+      src={clip.src}
+      poster={clip.poster}
+      autoPlay
+      muted
+      playsInline
+      preload="auto"
+      onEnded={onEnded}
+      className={className}
+    />
+  );
+}
 
 export default function Mascot() {
   const [open, setOpen] = useState(false);
@@ -36,22 +98,31 @@ export default function Mascot() {
   const listRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const greeted = useRef(false);
+  const [clipIdx, setClipIdx] = useState(0);
+  const lineIdx = useRef(0);
+  const reduced = useReducedMotion();
+  const clip = CLIPS[clipIdx];
+  const nextClip = () => setClipIdx((i) => (i + 1) % CLIPS.length);
 
-  // little speech bubble that pops up before anyone clicks
+  // with reduced motion there are no "ended" events, so step through the stills on a timer
   useEffect(() => {
-    let i = 0;
-    const show = () => {
-      setTeaser(TEASERS[i % TEASERS.length]);
-      i++;
-      setTimeout(() => setTeaser(null), 5000);
-    };
-    const first = setTimeout(show, 1800);
-    const loop = setInterval(show, 20000);
+    if (!reduced) return;
+    const t = setInterval(() => setClipIdx((i) => (i + 1) % CLIPS.length), 8000);
+    return () => clearInterval(t);
+  }, [reduced]);
+
+  // speech bubble that matches whatever he's doing right now
+  useEffect(() => {
+    if (open) return;
+    const c = CLIPS[clipIdx];
+    const line = c.lines[lineIdx.current++ % c.lines.length];
+    const show = setTimeout(() => setTeaser(line), clipIdx === 0 && lineIdx.current === 1 ? 1500 : 600);
+    const hide = setTimeout(() => setTeaser(null), 4500);
     return () => {
-      clearTimeout(first);
-      clearInterval(loop);
+      clearTimeout(show);
+      clearTimeout(hide);
     };
-  }, []);
+  }, [clipIdx, open]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
@@ -135,13 +206,15 @@ export default function Mascot() {
                 }}
                 className="h-full w-full object-cover"
               />
-            ) : (
+            ) : pose === "talking" || pose === "thumbsup" ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={`/img/mascot-${pose}.webp`}
                 alt="Petty, the A Petty Locksmith padlock mascot"
                 className="floaty h-[115%] w-auto object-contain"
               />
+            ) : (
+              <LifeLoop clip={clip} onEnded={nextClip} still={reduced} className="h-full w-full object-cover" />
             )}
             <div className="absolute left-3 top-3 flex gap-2">
               <button
@@ -233,7 +306,7 @@ export default function Mascot() {
           {teaser && (
             <button
               onClick={openPanel}
-              className="pop gold-border mb-10 max-w-[200px] rounded-2xl rounded-br-sm bg-coal/95 px-3 py-2 text-left text-sm shadow-xl"
+              className="pop gold-border mb-16 max-w-[210px] rounded-2xl rounded-br-sm bg-coal/95 px-3 py-2 text-left text-sm shadow-xl"
             >
               {teaser}
             </button>
@@ -241,15 +314,23 @@ export default function Mascot() {
           <button
             onClick={openPanel}
             aria-label="Chat with Petty, our mascot"
-            className="group relative h-20 w-20 sm:h-28 sm:w-28"
+            className="group relative flex flex-col items-center"
           >
-            <span className="glow absolute inset-2 rounded-full bg-violet/50 blur-2xl" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/img/mascot-padlock.webp"
-              alt=""
-              className="floaty relative h-full w-full object-contain drop-shadow-[0_10px_20px_rgba(0,0,0,0.8)] transition group-hover:scale-105"
-            />
+            <span className="glow absolute inset-0 rounded-full bg-violet/50 blur-2xl" />
+            <span className="relative block h-24 w-24 overflow-hidden rounded-full bg-ink p-[3px] shadow-2xl shadow-black/70 transition group-hover:scale-105 sm:h-32 sm:w-32 [background:linear-gradient(135deg,#f5d77a,#b8860b,#f5d77a)]">
+              <span className="block h-full w-full overflow-hidden rounded-full bg-ink">
+                <LifeLoop
+                  clip={clip}
+                  onEnded={nextClip}
+                  still={reduced}
+                  className="h-full w-full scale-[1.35] object-cover object-[50%_40%]"
+                />
+              </span>
+            </span>
+            <span className="relative -mt-3 flex items-center gap-1.5 rounded-full border border-gold/40 bg-coal/95 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold-light shadow-lg">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+              Petty<span className="hidden sm:inline"> · {clip.doing}</span>
+            </span>
           </button>
         </div>
       )}

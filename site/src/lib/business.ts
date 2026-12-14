@@ -74,9 +74,14 @@ export function zoneOf(town: string): Zone {
   return "core";
 }
 
-export function quote(service: ServiceKey, opts: { afterHours: boolean; zone: Zone }) {
+export function quote(
+  service: ServiceKey,
+  opts: { afterHours: boolean; zone: Zone; kidOrPet?: boolean },
+) {
   const lines = [{ label: PRICES[service].label, amount: PRICES[service].base }];
-  if (opts.afterHours) lines.push({ label: "Night / weekend", amount: PRICES.afterHours });
+  // kids and pets never pay the night/weekend charge
+  if (opts.afterHours && opts.kidOrPet) lines.push({ label: "Night / weekend (kid or pet, waived)", amount: 0 });
+  else if (opts.afterHours) lines.push({ label: "Night / weekend", amount: PRICES.afterHours });
   if (opts.zone === "mid") lines.push({ label: "Trip, 25–35 mi", amount: PRICES.midTrip });
   if (opts.zone === "far") lines.push({ label: "Trip, 35–50 mi", amount: PRICES.farTrip });
   return { lines, total: lines.reduce((s, l) => s + l.amount, 0) };

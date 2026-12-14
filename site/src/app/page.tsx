@@ -44,7 +44,7 @@ const FAQ = [
   },
   {
     q: "My kid or pet is locked in the car.",
-    a: "If there's any danger from heat, cold or distress, call 911 right now. Then call us. Kids and pets go to the front of the line.",
+    a: "If there's any danger from heat, cold or distress, call 911 right now. Then call us. Kids and pets go to the front of the line, and you never pay the night or weekend charge.",
   },
   {
     q: "Do you do rekeys, new locks or car keys?",
@@ -165,7 +165,7 @@ export default function Home() {
                     <li className="flex justify-between"><span>Nights 8pm–8am, weekends, holidays</span><b className="text-gold-light">+${PRICES.afterHours}</b></li>
                     <li className="flex justify-between"><span>Towns 25–35 mi out</span><b className="text-gold-light">+${PRICES.midTrip}</b></li>
                     <li className="flex justify-between"><span>Towns 35–50 mi out</span><b className="text-gold-light">+${PRICES.farTrip}</b></li>
-                    <li className="flex justify-between"><span>Kids or pets locked in</span><b className="text-gold-light">front of the line</b></li>
+                    <li className="flex justify-between"><span>Kids or pets locked in</span><b className="text-right text-gold-light">front of the line, no night/weekend charge</b></li>
                   </ul>
                 </div>
                 <p className="mt-6 text-xs text-cream/50">
@@ -226,7 +226,7 @@ export default function Home() {
             <div>
               <h2 className="font-display text-2xl font-extrabold">Kid or pet locked in the car?</h2>
               <p className="mt-1 text-cream/85">
-                If there&apos;s any danger, <b>call 911 first</b>. Then call us. They go to the front of the line.
+                If there&apos;s any danger, <b>call 911 first</b>. Then call us. They go to the front of the line, and we never charge extra for nights or weekends.
               </p>
             </div>
             <a href={BUSINESS.phoneHref} className="btn-gold shrink-0 rounded-xl px-6 py-3 font-extrabold">

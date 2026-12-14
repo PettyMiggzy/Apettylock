@@ -20,7 +20,7 @@ export default function RequestForm() {
   const after = useSyncExternalStore(noop, isAfterHours, () => false);
 
   const zone = zoneOf(town);
-  const q = useMemo(() => quote(service, { afterHours: after, zone }), [service, after, zone]);
+  const q = useMemo(() => quote(service, { afterHours: after, zone, kidOrPet: someoneInside }), [service, after, zone, someoneInside]);
 
   function locate() {
     if (!navigator.geolocation) return;
