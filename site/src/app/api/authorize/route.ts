@@ -1,13 +1,14 @@
 import { limited } from "@/lib/rate-limit";
 
-// Saves a signed authorization to Supabase (table: authorizations, see supabase/schema.sql).
-// Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY set on the server. Without them it answers 503
+// Saves a signed authorization to Supabase through the submit_authorization function
+// (see supabase/schema.sql). The public key can only add a checked form, never read one.
+// Needs SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY on the server. Without them it answers 503
 // and the customer is told to show their signed screen to the technician.
 export async function POST(req: Request) {
   if (limited(req, 10, 10 * 60 * 1000)) return new Response(null, { status: 429 });
 
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return Response.json({ ok: false, reason: "storage not configured" }, { status: 503 });
 
   let b: Record<string, unknown>;
@@ -40,16 +41,15 @@ export async function POST(req: Request) {
     user_agent: str(req.headers.get("user-agent"), 300),
   };
 
-  const res = await fetch(`${url}/rest/v1/authorizations`, {
+  const res = await fetch(`${url}/rest/v1/rpc/submit_authorization`, {
     method: "POST",
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-      Prefer: "return=minimal",
-    },
-    body: JSON.stringify(row),
-  }).catch(() => null);
+    headers: { apikey: key, "Content-Type": "application/json" },
+    body: JSON.stringify({ f: row }),
+  }).catch((e) => {
+    console.error("authorize save failed", e);
+    return null;
+  });
+  if (res && !res.ok) console.error("authorize save error", res.status, await res.text().catch(() => ""));
 
   return Response.json({ ok: !!res?.ok }, { status: res?.ok ? 200 : 502 });
 }
