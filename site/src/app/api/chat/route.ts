@@ -31,8 +31,8 @@ export async function POST(req: Request) {
   // If a model is overloaded or down, try the next one before giving up.
   // Backups "think" before answering, so they get room for that and are told to skip it.
   const models = [
-    { model: process.env.VENICE_CHAT_MODEL || "qwen3-next-80b", max_tokens: 220 },
-    { model: "z-ai-glm-5-3-flash", max_tokens: 500 },
+    { model: process.env.VENICE_CHAT_MODEL || "z-ai-glm-5-3-flash", max_tokens: 500 },
+    { model: "qwen3-next-80b", max_tokens: 220 },
     { model: "gemini-3-8-flash", max_tokens: 2000 },
   ];
   let res: Response | null = null;
