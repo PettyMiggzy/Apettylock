@@ -10,12 +10,13 @@ export const BUSINESS = {
   city: "Indianapolis, IN",
   radius: "50 miles",
   hours: "24/7",
+  url: "https://apettylock-site.vercel.app",
 };
 
 export type ServiceKey = "car" | "home";
 
 export const PRICES = {
-  car: { label: "Car lockout", base: 75 },
+  car: { label: "Vehicle lockout", base: 75 },
   home: { label: "House lockout", base: 85 },
   afterHours: 35, // nights (8pm–8am), weekends, holidays
   midTrip: 25, // roughly 25–35 miles out

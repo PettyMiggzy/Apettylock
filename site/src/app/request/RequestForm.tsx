@@ -37,7 +37,7 @@ export default function RequestForm() {
 
   const mapLink = coords ? `https://maps.google.com/?q=${coords.lat.toFixed(5)},${coords.lng.toFixed(5)}` : "";
   const message = [
-    `LOCKOUT REQUEST (${service === "car" ? "CAR" : "HOUSE"})`,
+    `LOCKOUT REQUEST (${service === "car" ? "VEHICLE" : "HOUSE"})`,
     someoneInside ? "!! KID/PET/PERSON INSIDE !!" : null,
     `Name: ${name || "-"}`,
     `Callback: ${callback || "-"}`,
@@ -82,7 +82,7 @@ export default function RequestForm() {
               }`}
             >
               <span className="text-2xl">{s === "car" ? "🚗" : "🏠"}</span>
-              <span className="mt-1 block font-bold">{s === "car" ? "My car" : "My house"}</span>
+              <span className="mt-1 block font-bold">{s === "car" ? "My vehicle" : "My house"}</span>
             </button>
           ))}
         </div>
@@ -147,7 +147,7 @@ export default function RequestForm() {
         <textarea
           value={details}
           onChange={(e) => setDetails(e.target.value)}
-          placeholder={service === "car" ? "Year / make / model / color (optional)" : "Which door? Anything we should know? (optional)"}
+          placeholder={service === "car" ? "Car, truck, SUV or semi? Year / make / model / color (optional)" : "Which door? Anything we should know? (optional)"}
           rows={2}
           className="mt-3 w-full rounded-xl bg-smoke px-3 py-3"
         />
@@ -166,7 +166,7 @@ export default function RequestForm() {
           <span>${q.total}. That&apos;s it.</span>
         </p>
         <p className="mt-2 font-sans text-xs text-ink/60">
-          {after ? "Night/weekend rate applied based on your time." : "Daytime rate."} Luxury or frameless-window cars get
+          {after ? "Night/weekend rate applied based on your time." : "Daytime rate."} Semis, luxury or frameless-window cars get
           confirmed on the phone first. Bring photo ID + proof of ownership.
         </p>
       </div>
