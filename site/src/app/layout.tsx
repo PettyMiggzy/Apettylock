@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(BUSINESS.url),
   title: `${BUSINESS.name} | 24/7 Car, Truck, Semi & House Lockouts in Indianapolis`,
   description:
-    "Locked out in Indianapolis or within 50 miles? 24/7 lockouts for cars, trucks, SUVs, vans, semis and houses. $75 car, $125 semi, $85 house, all-in. No hidden fees. Family-owned, ID checked.",
+    "Locked out in Indianapolis or within 50 miles? 24/7 lockouts for cars, trucks, SUVs, vans, semis and houses. $75 car, $125 semi, $85 house, all-in. No hidden fees. Woman & minority owned, 10% off seniors & veterans.",
   keywords: [
     "locksmith Indianapolis",
     "car lockout Indianapolis",
@@ -43,6 +43,7 @@ const jsonLd = {
   "@type": "Locksmith",
   name: BUSINESS.name,
   slogan: BUSINESS.tagline,
+  description: "Woman and minority owned, family-run 24/7 lockout service in Indianapolis. 8 years of experience. 10% off for seniors and veterans.",
   url: BUSINESS.url,
   telephone: BUSINESS.phoneHref.replace("tel:", ""),
   email: BUSINESS.email,

@@ -21,6 +21,7 @@ export const PRICES = {
   semi: { label: "Semi / big rig lockout", base: 125 },
   home: { label: "House lockout", base: 85 },
   afterHours: 35, // nights (8pm–8am), weekends, holidays
+  discountPct: 10, // seniors (65+) and veterans, off the whole bill
   nearTrip: 15, // outside I-465, up to about 25 miles from downtown
   midTrip: 25, // roughly 25–35 miles out
   farTrip: 40, // roughly 35–50 miles out
@@ -81,7 +82,7 @@ export function zoneOf(town: string): Zone {
 
 export function quote(
   service: ServiceKey,
-  opts: { afterHours: boolean; zone: Zone; kidOrPet?: boolean },
+  opts: { afterHours: boolean; zone: Zone; kidOrPet?: boolean; seniorOrVet?: boolean },
 ) {
   const lines = [{ label: PRICES[service].label, amount: PRICES[service].base }];
   // kids and pets never pay the night/weekend charge
@@ -90,5 +91,9 @@ export function quote(
   if (opts.zone === "near") lines.push({ label: "Trip, outside I-465", amount: PRICES.nearTrip });
   if (opts.zone === "mid") lines.push({ label: "Trip, 25–35 mi", amount: PRICES.midTrip });
   if (opts.zone === "far") lines.push({ label: "Trip, 35–50 mi", amount: PRICES.farTrip });
+  const subtotal = lines.reduce((s, l) => s + l.amount, 0);
+  if (opts.seniorOrVet) {
+    lines.push({ label: `Senior / veteran ${PRICES.discountPct}% off`, amount: -Math.round((subtotal * PRICES.discountPct) / 100) });
+  }
   return { lines, total: lines.reduce((s, l) => s + l.amount, 0) };
 }

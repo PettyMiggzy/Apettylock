@@ -5,16 +5,20 @@ import { AREAS, BUSINESS, PRICES } from "@/lib/business";
 
 const TRUST = [
   {
-    title: "8 years behind the tools",
-    body: "A real locksmith with real experience shows up. Not a call center, not a guy who bought a kit last week.",
+    title: "8 years in the business",
+    body: "A real locksmith with 8 years of experience shows up. Not a call center, not a guy who bought a kit last week.",
   },
   {
     title: "Former law enforcement",
     body: "One of us spent about 10 years in law enforcement. We check ID and proof of ownership on every single job. Your car stays yours.",
   },
   {
-    title: "Family-owned. Woman-owned. Black-owned.",
-    body: "Local Indy family. You'll know our names, our faces, and our car.",
+    title: "Family-owned. Woman & minority owned.",
+    body: "Local Indy family, husband and wife. You'll know our names, our faces, and our car.",
+  },
+  {
+    title: `${PRICES.discountPct}% off for seniors and veterans`,
+    body: "65 or older, or you served? You get 10% off the whole bill. Just show your ID or military/VA ID when we get there.",
   },
   {
     title: "Marked car. Text when we're rolling.",
@@ -45,6 +49,14 @@ const FAQ = [
   {
     q: "My kid or pet is locked in the car.",
     a: "If there's any danger from heat, cold or distress, call 911 right now. Then call us. Kids and pets go to the front of the line, and you never pay the night or weekend charge.",
+  },
+  {
+    q: "Do you have a senior or veteran discount?",
+    a: `Yes. Seniors 65 and up and veterans get ${PRICES.discountPct}% off the whole bill. Show your ID, military ID or VA card when we arrive. Thank you for your service.`,
+  },
+  {
+    q: "Who owns A Petty Locksmith?",
+    a: "A local husband-and-wife team. We're woman and minority owned. She has 8 years in the locksmith business and he spent about 10 years in law enforcement.",
   },
   {
     q: "Do you do semis and big trucks?",
@@ -93,7 +105,14 @@ export default function Home() {
                   Call {BUSINESS.phoneDisplay}
                 </a>
               </div>
-              <div className="mt-8">
+              <ul className="mt-6 flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-wider text-cream/85">
+                {["Woman & minority owned", "8 years experience", "Ex-law enforcement", `${PRICES.discountPct}% off seniors & veterans`].map((b) => (
+                  <li key={b} className="rounded-full border border-blue/50 bg-black/40 px-3 py-1">
+                    {b}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-6">
                 <p className="neon-blue font-display text-lg font-bold uppercase tracking-[0.15em]">
                   We pick locks, not pockets.
                 </p>
@@ -180,6 +199,7 @@ export default function Home() {
                     <li className="flex justify-between"><span>Outside I-465 (up to 25 mi)</span><b className="text-gold-light">+${PRICES.nearTrip}</b></li>
                     <li className="flex justify-between"><span>Towns 25–35 mi out</span><b className="text-gold-light">+${PRICES.midTrip}</b></li>
                     <li className="flex justify-between"><span>Towns 35–50 mi out</span><b className="text-gold-light">+${PRICES.farTrip}</b></li>
+                    <li className="flex justify-between"><span>Seniors 65+ and veterans</span><b className="text-gold-light">{PRICES.discountPct}% off</b></li>
                     <li className="flex justify-between"><span>Kids or pets locked in</span><b className="text-right text-gold-light">front of the line, no night/weekend charge</b></li>
                   </ul>
                 </div>

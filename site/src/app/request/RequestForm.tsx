@@ -16,11 +16,12 @@ export default function RequestForm() {
   const [callback, setCallback] = useState("");
   const [details, setDetails] = useState("");
   const [someoneInside, setSomeoneInside] = useState(false);
+  const [seniorOrVet, setSeniorOrVet] = useState(false);
   // decided in the browser so it uses the customer's clock
   const after = useSyncExternalStore(noop, isAfterHours, () => false);
 
   const zone = zoneOf(town);
-  const q = useMemo(() => quote(service, { afterHours: after, zone, kidOrPet: someoneInside }), [service, after, zone, someoneInside]);
+  const q = useMemo(() => quote(service, { afterHours: after, zone, kidOrPet: someoneInside, seniorOrVet }), [service, after, zone, someoneInside, seniorOrVet]);
 
   function locate() {
     if (!navigator.geolocation) return;
@@ -39,6 +40,7 @@ export default function RequestForm() {
   const message = [
     `LOCKOUT REQUEST (${service === "car" ? "VEHICLE" : service === "semi" ? "SEMI" : "HOUSE"})`,
     someoneInside ? "!! KID/PET/PERSON INSIDE !!" : null,
+    seniorOrVet ? "Senior/veteran discount (check ID)" : null,
     `Name: ${name || "-"}`,
     `Callback: ${callback || "-"}`,
     `Town: ${town}`,
@@ -96,6 +98,16 @@ export default function RequestForm() {
           className="h-5 w-5 accent-[#d9b45a]"
         />
         A kid, pet or person is locked inside
+      </label>
+
+      <label className="flex items-center gap-3 rounded-2xl bg-coal p-4 text-sm">
+        <input
+          type="checkbox"
+          checked={seniorOrVet}
+          onChange={(e) => setSeniorOrVet(e.target.checked)}
+          className="h-5 w-5 accent-[#d9b45a]"
+        />
+        I&apos;m a senior (65+) or a veteran: 10% off
       </label>
 
       <Field label="Where are you?">
@@ -163,7 +175,7 @@ export default function RequestForm() {
         {q.lines.map((l) => (
           <p key={l.label} className="flex justify-between border-b border-dashed border-ink/20 py-1">
             <span>{l.label}</span>
-            <span>${l.amount}</span>
+            <span>{l.amount < 0 ? `−$${-l.amount}` : `$${l.amount}`}</span>
           </p>
         ))}
         <p className="mt-2 flex justify-between text-lg font-bold">
@@ -172,7 +184,7 @@ export default function RequestForm() {
         </p>
         <p className="mt-2 font-sans text-xs text-ink/60">
           {after ? "Night/weekend rate applied based on your time." : "Daytime rate."} Luxury or frameless-window cars get
-          confirmed on the phone first. Bring photo ID + proof of ownership.
+          confirmed on the phone first. Bring photo ID (plus senior or military ID for the discount) + proof of ownership.
         </p>
       </div>
 

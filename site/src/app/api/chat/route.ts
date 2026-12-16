@@ -35,12 +35,12 @@ export async function POST(req: Request) {
   // If a model is overloaded or down, try the next one before giving up.
   // Backups "think" before answering, so they get room for that and are told to skip it.
   const models = [
-    { model: process.env.VENICE_CHAT_MODEL || "z-ai-glm-5-3-flash", max_tokens: 500 },
-    { model: "qwen3-next-80b", max_tokens: 220 },
-    { model: "gemini-3-8-flash", max_tokens: 2000 },
+    { model: process.env.VENICE_CHAT_MODEL || "z-ai-glm-5-3-flash", max_tokens: 2000, thinks: true },
+    { model: "qwen3-next-80b", max_tokens: 220, thinks: false },
+    { model: "gemini-3-8-flash", max_tokens: 2000, thinks: true },
   ];
   let res: Response | null = null;
-  for (const { model, max_tokens } of models) {
+  for (const { model, max_tokens, thinks } of models) {
     res = await fetch("https://api.venice.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -52,7 +52,7 @@ export async function POST(req: Request) {
         max_tokens,
         temperature: 0.4,
         messages: [{ role: "system", content: systemPrompt() }, ...messages],
-        venice_parameters: { include_venice_system_prompt: false, disable_thinking: true, strip_thinking_response: true },
+        venice_parameters: { include_venice_system_prompt: false, ...(thinks ? { strip_thinking_response: true } : {}) },
       }),
     }).catch((e) => {
       console.error("venice chat fetch failed", model, e);
@@ -60,8 +60,8 @@ export async function POST(req: Request) {
     });
     if (res?.ok) break;
     if (res) console.error("venice chat error", model, res.status, await res.text().catch(() => ""));
-    // a bad key or bad request won't get better on another model
-    if (res && res.status !== 429 && res.status < 500) break;
+    // a bad key won't get better on another model; anything else, try the next one
+    if (res && (res.status === 401 || res.status === 403)) break;
   }
 
   if (!res || !res.ok) {

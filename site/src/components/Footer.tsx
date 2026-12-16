@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BUSINESS } from "@/lib/business";
+import { BUSINESS, PRICES } from "@/lib/business";
 
 export default function Footer() {
   return (
@@ -10,7 +10,7 @@ export default function Footer() {
             <span className="gold-text">A Petty</span> <span className="text-cream">Locksmith</span>
           </p>
           <p className="mt-2">{BUSINESS.tagline}</p>
-          <p className="mt-2">Family-owned · {BUSINESS.city} + {BUSINESS.radius}</p>
+          <p className="mt-2">Family-owned · Woman & minority owned · {BUSINESS.city} + {BUSINESS.radius}</p>
         </div>
         <div className="space-y-1">
           <p className="font-semibold text-cream">Get help</p>
@@ -21,7 +21,7 @@ export default function Footer() {
         </div>
         <div className="space-y-1">
           <p className="font-semibold text-cream">The fine print (there isn&apos;t much)</p>
-          <p>The price we quote is the price you pay. We check ID and proof of ownership on every job.</p>
+          <p>The price we quote is the price you pay. We check ID and proof of ownership on every job. {PRICES.discountPct}% off for seniors 65+ and veterans.</p>
         </div>
       </div>
       <p className="mx-auto mt-10 max-w-6xl text-xs text-cream/40">
