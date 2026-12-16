@@ -13,10 +13,11 @@ export const BUSINESS = {
   url: "https://apettylock-site.vercel.app",
 };
 
-export type ServiceKey = "car" | "home";
+export type ServiceKey = "car" | "semi" | "home";
 
 export const PRICES = {
-  car: { label: "Vehicle lockout", base: 75 },
+  car: { label: "Car / truck lockout", base: 75 },
+  semi: { label: "Semi / big rig lockout", base: 125 },
   home: { label: "House lockout", base: 85 },
   afterHours: 35, // nights (8pm–8am), weekends, holidays
   midTrip: 25, // roughly 25–35 miles out

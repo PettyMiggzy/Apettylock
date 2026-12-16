@@ -19,7 +19,7 @@ export default function AuthorizeForm() {
   const [f, setF] = useState(() => ({
     name: q.get("name")?.slice(0, 200) ?? "",
     phone: q.get("phone")?.slice(0, 40) ?? "",
-    service: q.get("service") === "home" ? "home" : "car",
+    service: q.get("service") === "home" ? "home" : q.get("service") === "semi" ? "semi" : "car",
     vehicle: "",
     plate: "",
     address: "",
@@ -109,7 +109,7 @@ export default function AuthorizeForm() {
       <div className="gold-border mt-8 rounded-2xl bg-coal p-6">
         <p className="font-display text-2xl font-extrabold gold-text">Signed. You&apos;re all set.</p>
         <p className="mt-2 text-sm text-cream/75">
-          {f.name} · {f.service === "car" ? "Vehicle" : "Home"} · {new Date(signedAt).toLocaleString()}
+          {f.name} · {f.service === "home" ? "Home" : f.service === "semi" ? "Semi" : "Vehicle"} · {new Date(signedAt).toLocaleString()}
         </p>
         {status === "local" && (
           <p className="mt-3 text-sm text-gold-light">
@@ -135,9 +135,10 @@ export default function AuthorizeForm() {
       <Section title="2. What we're opening">
         <select value={f.service} onChange={set("service")} className="w-full rounded-xl bg-smoke px-3 py-3">
           <option value="car">Vehicle</option>
+          <option value="semi">Semi / big rig</option>
           <option value="home">Home / building</option>
         </select>
-        {f.service === "car" ? (
+        {f.service !== "home" ? (
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <input value={f.vehicle} onChange={set("vehicle")} placeholder="Year / make / model / color" className="rounded-xl bg-smoke px-3 py-3" />
             <input value={f.plate} onChange={set("plate")} placeholder="License plate" className="rounded-xl bg-smoke px-3 py-3" />

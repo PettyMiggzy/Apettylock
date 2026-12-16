@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(BUSINESS.url),
   title: `${BUSINESS.name} | 24/7 Car, Truck, Semi & House Lockouts in Indianapolis`,
   description:
-    "Locked out in Indianapolis or within 50 miles? 24/7 lockouts for cars, trucks, SUVs, vans, semis and houses. $75 vehicle, $85 house, all-in. No hidden fees. Family-owned, ID checked.",
+    "Locked out in Indianapolis or within 50 miles? 24/7 lockouts for cars, trucks, SUVs, vans, semis and houses. $75 car, $125 semi, $85 house, all-in. No hidden fees. Family-owned, ID checked.",
   keywords: [
     "locksmith Indianapolis",
     "car lockout Indianapolis",
@@ -66,7 +66,7 @@ const jsonLd = {
     itemListElement: [
       { name: "Car, truck, SUV and van lockout", price: PRICES.car.base },
       { name: "House and apartment lockout", price: PRICES.home.base },
-      { name: "Semi truck and big rig lockout" },
+      { name: "Semi truck and big rig lockout", price: PRICES.semi.base },
     ].map((o) => ({
       "@type": "Offer",
       itemOffered: { "@type": "Service", name: o.name },

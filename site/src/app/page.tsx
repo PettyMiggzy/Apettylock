@@ -48,7 +48,7 @@ const FAQ = [
   },
   {
     q: "Do you do semis and big trucks?",
-    a: "Yes. Semis, big rigs, box trucks, pickups, SUVs, vans and cars. If it has a door and you're locked out of it, we handle it. Semis get a quick quote on the phone first so you know the all-in price before we roll.",
+    a: `Yes. Semis, big rigs, box trucks, pickups, SUVs, vans and cars. If it has a door and you're locked out of it, we handle it. Semis and big rigs are $${PRICES.semi.base} all-in in our core area, with the same honest night and trip add-ons as everything else.`,
   },
   {
     q: "Do you do rekeys, new locks or car keys?",
@@ -101,7 +101,10 @@ export default function Home() {
               </div>
               <div className="mt-8 flex flex-wrap gap-3 text-sm">
                 <span className="gold-border rounded-lg bg-black/40 px-3 py-2">
-                  🚗 Vehicle <b className="text-gold-light">${PRICES.car.base}</b>
+                  🚗 Car <b className="text-gold-light">${PRICES.car.base}</b>
+                </span>
+                <span className="gold-border rounded-lg bg-black/40 px-3 py-2">
+                  🚛 Semi <b className="text-gold-light">${PRICES.semi.base}</b>
                 </span>
                 <span className="gold-border rounded-lg bg-black/40 px-3 py-2">
                   🏠 House <b className="text-gold-light">${PRICES.home.base}</b>
@@ -147,7 +150,7 @@ export default function Home() {
                 title="A Petty Locksmith"
                 tone="good"
                 lines={[
-                  ["Vehicle lockout, all-in", `$${PRICES.car.base}`],
+                  ["Car lockout, all-in", `$${PRICES.car.base}`],
                   ["Hidden fees", "$0"],
                   ["Surprises", "$0"],
                   ["Marked car + ID check", "included"],
@@ -165,8 +168,9 @@ export default function Home() {
               Prices <span className="gold-text">on the page.</span>
             </h2>
             <p className="mt-2 text-cream/70">Imagine that. A locksmith that tells you the price before you call.</p>
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
-              <PriceCard img="/img/car-job.webp" title="Vehicle lockout" price={PRICES.car.base} note="Cars, trucks, SUVs, vans. Keys locked inside, trunk, lost fob in the car." />
+            <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+              <PriceCard img="/img/car-job.webp" title="Car / truck / SUV" price={PRICES.car.base} note="Cars, trucks, SUVs, vans. Keys locked inside, trunk, lost fob in the car." />
+              <PriceCard img="/img/semi-job.webp" title="Semi / big rig" price={PRICES.semi.base} note="Semis, big rigs, box trucks. Truck stop, dock or shoulder, we come to you." />
               <PriceCard img="/img/home-job.webp" title="House lockout" price={PRICES.home.base} note="Front door, back door, apartment. Non-destructive first." />
               <div className="gold-border flex flex-col justify-between rounded-2xl bg-coal p-6">
                 <div>
@@ -179,7 +183,7 @@ export default function Home() {
                   </ul>
                 </div>
                 <p className="mt-6 text-xs text-cream/50">
-                  Semis and big rigs, box trucks, luxury or frameless-window cars and unusual jobs get quoted on the phone before we roll. Still all-in.
+                  Luxury or frameless-window cars and unusual jobs get quoted on the phone before we roll. Still all-in.
                 </p>
               </div>
             </div>
