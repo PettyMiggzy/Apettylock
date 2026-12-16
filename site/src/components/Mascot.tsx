@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BUSINESS } from "@/lib/business";
+import Keyhole from "@/components/Keyhole";
 
 type Msg = { role: "user" | "assistant"; content: string };
-type Pose = "padlock" | "sideeye" | "talking" | "thumbsup";
+type Pose = "idle" | "talking" | "happy";
 
 const GREETING =
   "Locked out? Couldn't be us. But I got you. Car or house? Tell me where you're at.";
@@ -18,26 +19,12 @@ const QUICK = [
   "Kid or pet locked in the car",
 ];
 
-// Petty's little "life" loop: each clip comes with lines that fit what he's doing.
-const CLIPS = [
-  {
-    src: "/video/petty-rekey.mp4",
-    poster: "/video/petty-rekey.jpg",
-    doing: "rekeying a lock",
-    lines: ["Rekeying this one real quick. Yours next?", "Locked out? Couldn't be us."],
-  },
-  {
-    src: "/video/petty-idle.mp4",
-    poster: "/video/petty-idle.jpg",
-    doing: "waiting on you",
-    lines: ["Psst. Our price is the price.", "Need in? I'm right here."],
-  },
-  {
-    src: "/video/petty-keys.mp4",
-    poster: "/video/petty-keys.jpg",
-    doing: "showing off",
-    lines: ["$19 service call? Be serious.", "Keys in the car again? I don't judge. Much."],
-  },
+const TEASERS = [
+  "Locked out? Couldn't be us. 😉",
+  "Psst. Our price is the price.",
+  "$19 service call? Be serious.",
+  "Keys in the car again? I don't judge. Much.",
+  "Need in? I'm right here.",
 ];
 
 function useReducedMotion() {
@@ -55,76 +42,36 @@ function useReducedMotion() {
   return reduced;
 }
 
-// Plays the clips one after another, forever, muted.
-function LifeLoop({
-  clip,
-  onEnded,
-  className,
-  still,
-}: {
-  clip: (typeof CLIPS)[number];
-  onEnded: () => void;
-  className: string;
-  still: boolean;
-}) {
-  if (still) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={clip.poster} alt="" className={className} />;
-  }
-  return (
-    <video
-      key={clip.src}
-      src={clip.src}
-      poster={clip.poster}
-      autoPlay
-      muted
-      playsInline
-      preload="auto"
-      onEnded={onEnded}
-      className={className}
-    />
-  );
-}
-
 export default function Mascot() {
   const [open, setOpen] = useState(false);
   const [teaser, setTeaser] = useState<string | null>(null);
-  const [pose, setPose] = useState<Pose>("padlock");
-  const [showVideo, setShowVideo] = useState(false);
+  const [pose, setPose] = useState<Pose>("idle");
   const [voice, setVoice] = useState(true);
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState("");
   const [msgs, setMsgs] = useState<Msg[]>([{ role: "assistant", content: GREETING }]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
   const greeted = useRef(false);
   const pathname = usePathname();
-  const [clipIdx, setClipIdx] = useState(0);
-  const lineIdx = useRef(0);
   const reduced = useReducedMotion();
-  const clip = CLIPS[clipIdx];
-  const nextClip = () => setClipIdx((i) => (i + 1) % CLIPS.length);
 
-  // with reduced motion there are no "ended" events, so step through the stills on a timer
-  useEffect(() => {
-    if (!reduced) return;
-    const t = setInterval(() => setClipIdx((i) => (i + 1) % CLIPS.length), 8000);
-    return () => clearInterval(t);
-  }, [reduced]);
-
-  // speech bubble that matches whatever he's doing right now
+  // little speech bubble that pops up before anyone clicks
   useEffect(() => {
     if (open) return;
-    const c = CLIPS[clipIdx];
-    const line = c.lines[lineIdx.current++ % c.lines.length];
-    const show = setTimeout(() => setTeaser(line), clipIdx === 0 && lineIdx.current === 1 ? 1500 : 600);
-    const hide = setTimeout(() => setTeaser(null), 4500);
-    return () => {
-      clearTimeout(show);
-      clearTimeout(hide);
+    let i = 0;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const show = () => {
+      setTeaser(TEASERS[i++ % TEASERS.length]);
+      timers.push(setTimeout(() => setTeaser(null), 4500));
     };
-  }, [clipIdx, open]);
+    timers.push(setTimeout(show, 1500));
+    const loop = setInterval(show, 9000);
+    return () => {
+      timers.forEach(clearTimeout);
+      clearInterval(loop);
+    };
+  }, [open]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
@@ -133,8 +80,7 @@ export default function Mascot() {
   function closePanel() {
     setOpen(false);
     audioRef.current?.pause();
-    videoRef.current?.pause();
-    setShowVideo(false);
+    setPose("idle");
   }
 
   // moving to another page closes the chat so the new page isn't hidden behind it
@@ -151,7 +97,7 @@ export default function Mascot() {
     setTeaser(null);
     if (!greeted.current) {
       greeted.current = true;
-      setShowVideo(true); // the click counts as a user gesture, so sound is allowed
+      speak(GREETING); // the click counts as a user gesture, so sound is allowed
     }
   }
 
@@ -169,10 +115,10 @@ export default function Mascot() {
       const a = new Audio(url);
       audioRef.current = a;
       setPose("talking");
-      a.onended = () => setPose("sideeye");
+      a.onended = () => setPose("idle");
       await a.play();
     } catch {
-      setPose("sideeye");
+      setPose("idle");
     }
   }
 
@@ -193,14 +139,14 @@ export default function Mascot() {
       const data = await res.json();
       const reply: string = String(data.reply ?? "").replace(/[*_#`]/g, "");
       setMsgs((m) => [...m, { role: "assistant", content: reply }]);
-      setPose(/book|button|call|on the way|got you/i.test(reply) ? "thumbsup" : "sideeye");
+      setPose(/book|button|call|got you/i.test(reply) ? "happy" : "idle");
       speak(reply);
     } catch {
       setMsgs((m) => [
         ...m,
         { role: "assistant", content: "Signal's acting petty. Tap Call and talk to a human." },
       ]);
-      setPose("sideeye");
+      setPose("idle");
     } finally {
       setBusy(false);
     }
@@ -210,30 +156,8 @@ export default function Mascot() {
     <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3">
       {open && (
         <div className="pop gold-border flex h-[min(640px,calc(100dvh-7rem))] w-[min(380px,calc(100vw-2rem))] flex-col overflow-hidden rounded-3xl bg-coal/95 shadow-2xl shadow-black/60 backdrop-blur">
-          <div className="haze relative flex h-44 shrink-0 items-end justify-center overflow-hidden">
-            {showVideo ? (
-              <video
-                ref={videoRef}
-                src="/video/greeting.mp4"
-                poster="/video/greeting-poster.jpg"
-                autoPlay
-                playsInline
-                onEnded={() => {
-                  setShowVideo(false);
-                  setPose("sideeye");
-                }}
-                className="h-full w-full object-cover"
-              />
-            ) : pose === "talking" || pose === "thumbsup" ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={`/img/mascot-${pose}.webp`}
-                alt="Petty, the A Petty Locksmith padlock mascot"
-                className="floaty h-[115%] w-auto object-contain"
-              />
-            ) : (
-              <LifeLoop clip={clip} onEnded={nextClip} still={reduced} className="h-full w-full object-cover" />
-            )}
+          <div className="haze relative flex h-44 shrink-0 items-center justify-center overflow-hidden">
+            <Keyhole mood={pose} still={reduced} className="h-[92%] w-auto" />
             <div className="absolute left-3 top-3 flex gap-2">
               <button
                 onClick={() => {
@@ -329,20 +253,13 @@ export default function Mascot() {
             aria-label="Chat with Petty, our mascot"
             className="group relative flex flex-col items-center"
           >
-            <span className="glow absolute inset-0 rounded-full bg-violet/50 blur-2xl" />
-            <span className="relative block h-24 w-24 overflow-hidden rounded-full bg-ink p-[3px] shadow-2xl shadow-black/70 transition group-hover:scale-105 sm:h-32 sm:w-32 [background:linear-gradient(135deg,#f5d77a,#b8860b,#f5d77a)]">
-              <span className="block h-full w-full overflow-hidden rounded-full bg-ink">
-                <LifeLoop
-                  clip={clip}
-                  onEnded={nextClip}
-                  still={reduced}
-                  className="h-full w-full scale-[1.35] object-cover object-[50%_40%]"
-                />
-              </span>
+            <span className="glow absolute inset-0 rounded-full bg-gold/30 blur-2xl" />
+            <span className="relative flex h-24 w-24 items-center justify-center rounded-full border-2 border-blue bg-ink/90 shadow-[0_0_18px_#3d8bff,inset_0_0_14px_rgba(61,139,255,0.5)] transition group-hover:scale-105 sm:h-32 sm:w-32">
+              <Keyhole still={reduced} className="h-[80%] w-auto" />
             </span>
             <span className="relative -mt-3 flex items-center gap-1.5 rounded-full border border-gold/40 bg-coal/95 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gold-light shadow-lg">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-              Petty<span className="hidden sm:inline"> · {clip.doing}</span>
+              Petty · online
             </span>
           </button>
         </div>

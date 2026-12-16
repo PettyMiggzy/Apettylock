@@ -2,7 +2,7 @@
 
 export const BUSINESS = {
   name: "A Petty Locksmith",
-  tagline: "We're petty. Our prices aren't.",
+  tagline: "We pick locks, not pockets.",
   phoneDisplay: "(317) 883-7373",
   phoneHref: "tel:+13178837373",
   smsHref: "sms:+13178837373",

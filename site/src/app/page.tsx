@@ -66,28 +66,34 @@ export default function Home() {
             className="absolute inset-0 h-full w-full object-cover opacity-45"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/60 to-ink" />
-          <div className="absolute inset-0 bg-[radial-gradient(50%_60%_at_70%_40%,rgba(107,52,176,0.35),transparent)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(50%_60%_at_70%_40%,rgba(255,45,149,0.25),transparent),radial-gradient(40%_50%_at_20%_80%,rgba(61,139,255,0.2),transparent)]" />
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-20 pt-14 md:grid-cols-2 md:pt-20">
             <div>
               <p className="mb-4 inline-block rounded-full border border-gold/40 bg-black/40 px-3 py-1 text-xs uppercase tracking-[0.2em] text-gold-light">
-                Indy + 50 miles · {BUSINESS.hours}
+                {BUSINESS.name} · {BUSINESS.hours}
               </p>
-              <h1 className="font-display text-5xl font-extrabold leading-[1.05] sm:text-6xl">
-                Locked out?
-                <br />
-                <span className="gold-text">Couldn&apos;t be us.</span>
+              <h1 className="neon-script">
+                <span className="neon-blue block text-[3.6rem] leading-none sm:text-8xl">Locked out?</span>
+                <span className="gold-text mt-2 block text-[2.4rem] leading-tight sm:text-[3.4rem]">
+                  We&apos;ve got the key to&nbsp;that.
+                </span>
               </h1>
               <p className="mt-5 max-w-md text-lg text-cream/80">
-                But we got you. Car and house lockouts across Indianapolis with one all-in price.
-                No bait. No switch. No hidden fees.
+                Residential &amp; automotive lockout services throughout Indianapolis and surrounding areas.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/request" className="btn-gold rounded-xl px-6 py-3 text-base font-extrabold">
-                  I&apos;m locked out
+                <Link href="/request" className="btn-gold rounded-xl px-6 py-3 text-base font-extrabold uppercase tracking-wide">
+                  Get me back in
                 </Link>
                 <a href={BUSINESS.phoneHref} className="btn-ghost rounded-xl px-6 py-3 text-base font-semibold">
                   Call {BUSINESS.phoneDisplay}
                 </a>
+              </div>
+              <div className="mt-8">
+                <p className="neon-blue font-display text-lg font-bold uppercase tracking-[0.15em]">
+                  We pick locks, not pockets.
+                </p>
+                <p className="mt-1 text-cream/70">Honest service. Straightforward pricing. No hidden fees.</p>
               </div>
               <div className="mt-8 flex flex-wrap gap-3 text-sm">
                 <span className="gold-border rounded-lg bg-black/40 px-3 py-2">
@@ -100,12 +106,12 @@ export default function Home() {
               </div>
             </div>
             <div className="relative">
-              <div className="glow absolute inset-10 rounded-full bg-violet/40 blur-3xl" />
+              <div className="glow absolute inset-10 rounded-full bg-gold/30 blur-3xl" />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/img/logo-hero.webp"
-                alt="A Petty Locksmith logo with Petty the padlock mascot"
-                className="relative mx-auto w-full max-w-md rounded-3xl shadow-2xl shadow-black/70"
+                alt="A Petty Locksmith neon sign: a winking keyhole, open 24/7"
+                className="relative mx-auto w-full max-w-md rounded-3xl shadow-[0_0_60px_-10px_rgba(255,45,149,0.8)]"
               />
             </div>
           </div>

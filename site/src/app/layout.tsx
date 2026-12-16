@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Cinzel, Inter } from "next/font/google";
+import { Comfortaa, Inter, Neonderthaw } from "next/font/google";
 import "./globals.css";
 import { BUSINESS } from "@/lib/business";
 import Mascot from "@/components/Mascot";
 
-const cinzel = Cinzel({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-cinzel" });
+const comfortaa = Comfortaa({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-comfortaa" });
+const neon = Neonderthaw({ subsets: ["latin"], weight: "400", variable: "--font-neon" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
@@ -14,19 +15,19 @@ export const metadata: Metadata = {
   applicationName: BUSINESS.name,
   appleWebApp: { capable: true, title: "Petty Locksmith", statusBarStyle: "black-translucent" },
   openGraph: {
-    title: `${BUSINESS.name}: Locked out? Couldn't be us.`,
-    description: "Car lockout $75. House lockout $85. All-in. No hidden fees.",
+    title: `${BUSINESS.name}: Locked out? We've got the key to that.`,
+    description: "We pick locks, not pockets. Car $75, house $85, all-in. No hidden fees.",
     images: ["/img/logo-hero.webp"],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07060a",
+  themeColor: "#06050a",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${cinzel.variable} ${inter.variable}`}>
+    <html lang="en" className={`${comfortaa.variable} ${neon.variable} ${inter.variable}`}>
       <body className="min-h-dvh antialiased">
         {children}
         <Mascot />
