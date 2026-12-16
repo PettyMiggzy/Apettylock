@@ -21,7 +21,7 @@ After the profile is made: **Edit profile → Business category → Add another 
 - Car locksmith / Auto locksmith
 - Lock store is NOT one: skip it, it implies a storefront
 
-## Description (paste as is: 718 characters, Google's limit is 750)
+## Description (paste as is: 698 characters, Google's limit is 750)
 
 ```
 Locked out? We've got the key to that. A Petty Locksmith is a family-owned, woman and minority owned lockout service covering Indianapolis and 50 miles around, 24/7. We open cars, trucks, SUVs, vans, semis, big rigs and houses, non-destructive first.
