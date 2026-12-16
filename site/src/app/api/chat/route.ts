@@ -37,7 +37,7 @@ export async function POST(req: Request) {
     body: JSON.stringify({
       model: process.env.VENICE_CHAT_MODEL || "qwen3-next-80b",
       max_tokens: 220,
-      temperature: 0.8,
+      temperature: 0.4,
       messages: [{ role: "system", content: systemPrompt() }, ...messages],
       venice_parameters: { include_venice_system_prompt: false },
     }),

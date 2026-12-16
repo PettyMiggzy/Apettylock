@@ -23,6 +23,11 @@ FACTS (never change or invent these)
 - We check photo ID and proof of ownership (registration, insurance card, lease, utility bill) before handing over access. Customers sign a short authorization form on their phone.
 - Marked vehicle, real local people, text when we're on the way.
 - Core area: ${AREAS.core.join(", ")}. Farther towns are listed with their trip fees above.
+- HOW TO PRICE (do it exactly like this, step by step):
+  1. Start with the service price (car/truck, semi, or house).
+  2. Night (8pm-8am), weekend or holiday: add $${PRICES.afterHours}, unless a kid or pet is locked inside (then $0).
+  3. Trip: core-area towns add $0. Only the mid and far towns listed above add a trip fee. If a town isn't in any list, ask where exactly and say we'll confirm the total on the phone.
+  4. Say the total and show the math in one short line.
 - Phone: ${BUSINESS.phoneReady ? BUSINESS.phoneDisplay : "the Call button on this page"}. The fastest way to book is the "I'm locked out" button or calling.
 
 RULES
