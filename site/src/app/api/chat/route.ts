@@ -28,26 +28,39 @@ export async function POST(req: Request) {
     return Response.json({ reply: "Say something. I don't bite. I lock." }, { status: 400 });
   }
 
-  const res = await fetch("https://api.venice.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${process.env.VENICE_API_KEY ?? ""}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: process.env.VENICE_CHAT_MODEL || "qwen3-next-80b",
-      max_tokens: 220,
-      temperature: 0.4,
-      messages: [{ role: "system", content: systemPrompt() }, ...messages],
-      venice_parameters: { include_venice_system_prompt: false },
-    }),
-  }).catch((e) => {
-    console.error("venice chat fetch failed", e);
-    return null;
-  });
+  // If a model is overloaded or down, try the next one before giving up.
+  // Backups "think" before answering, so they get room for that and are told to skip it.
+  const models = [
+    { model: process.env.VENICE_CHAT_MODEL || "qwen3-next-80b", max_tokens: 220 },
+    { model: "z-ai-glm-5-3-flash", max_tokens: 500 },
+    { model: "gemini-3-8-flash", max_tokens: 2000 },
+  ];
+  let res: Response | null = null;
+  for (const { model, max_tokens } of models) {
+    res = await fetch("https://api.venice.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.VENICE_API_KEY ?? ""}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens,
+        temperature: 0.4,
+        messages: [{ role: "system", content: systemPrompt() }, ...messages],
+        venice_parameters: { include_venice_system_prompt: false, disable_thinking: true, strip_thinking_response: true },
+      }),
+    }).catch((e) => {
+      console.error("venice chat fetch failed", model, e);
+      return null;
+    });
+    if (res?.ok) break;
+    if (res) console.error("venice chat error", model, res.status, await res.text().catch(() => ""));
+    // a bad key or bad request won't get better on another model
+    if (res && res.status !== 429 && res.status < 500) break;
+  }
 
   if (!res || !res.ok) {
-    if (res) console.error("venice chat error", res.status, await res.text().catch(() => ""));
     return Response.json(
       { reply: "My brain's jammed for a sec. Tap Call and a real person will help you." },
       { status: 502 },
