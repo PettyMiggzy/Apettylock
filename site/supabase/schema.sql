@@ -57,3 +57,47 @@ $$;
 
 revoke all on function public.submit_authorization(jsonb) from public;
 grant execute on function public.submit_authorization(jsonb) to anon, service_role;
+
+-- Petty chat transcripts. Every customer message and Petty's reply, tagged with the
+-- 6-character chat number shown in the chat window. Read them in the Supabase
+-- dashboard: Table Editor > chat_transcripts (or SQL: select * from chat_transcripts).
+create table if not exists public.chat_messages (
+  id bigint generated always as identity primary key,
+  chat_ref text not null,
+  role text not null check (role in ('customer','petty')),
+  content text not null,
+  page text,
+  created_at timestamptz not null default now()
+);
+create index if not exists chat_messages_ref_idx on public.chat_messages (chat_ref, created_at);
+alter table public.chat_messages enable row level security;
+revoke all on public.chat_messages from anon, authenticated;
+
+create or replace view public.chat_transcripts
+with (security_invoker = true) as
+select chat_ref,
+       min(created_at) as started_at,
+       max(created_at) as last_message_at,
+       count(*) as messages,
+       string_agg(case when role = 'customer' then 'CUSTOMER: ' else 'PETTY: ' end || content,
+                  E'\n\n' order by created_at, id) as transcript
+from public.chat_messages
+group by chat_ref
+order by max(created_at) desc;
+revoke all on public.chat_transcripts from anon, authenticated;
+
+create or replace function public.log_chat(ref text, customer text, petty text, pg text default null)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if ref is null or ref !~ '^[A-Z0-9]{6}$' then raise exception 'bad ref'; end if;
+  if coalesce(length(customer),0) = 0 or coalesce(length(petty),0) = 0 then raise exception 'empty'; end if;
+  insert into chat_messages (chat_ref, role, content, page)
+  values (ref, 'customer', left(customer, 800), left(pg, 200)),
+         (ref, 'petty', left(petty, 2000), left(pg, 200));
+end $$;
+revoke all on function public.log_chat(text, text, text, text) from public;
+grant execute on function public.log_chat(text, text, text, text) to anon, service_role;
