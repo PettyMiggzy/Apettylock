@@ -49,6 +49,8 @@ export default function Mascot() {
   const [voice, setVoice] = useState(true);
   const [busy, setBusy] = useState(false);
   const [input, setInput] = useState("");
+  // short code the customer can read to us so we can pull up this chat
+  const [chatRef, setChatRef] = useState("");
   const [msgs, setMsgs] = useState<Msg[]>([{ role: "assistant", content: GREETING }]);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
@@ -130,11 +132,17 @@ export default function Mascot() {
     setInput("");
     setBusy(true);
     setPose("talking");
+    const ref = chatRef || makeRef();
+    if (!chatRef) setChatRef(ref);
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.filter((m, i) => i > 0 || m.role === "user") }),
+        body: JSON.stringify({
+          ref,
+          page: window.location.pathname,
+          messages: next.filter((m, i) => i > 0 || m.role === "user"),
+        }),
       });
       const data = await res.json();
       const reply: string = String(data.reply ?? "").replace(/[*_#`]/g, "");
@@ -194,6 +202,11 @@ export default function Mascot() {
               </div>
             ))}
             {busy && <p className="text-xs text-gold-light/70">Petty is typing… dramatically.</p>}
+            {chatRef && (
+              <p className="pt-1 text-center text-[11px] text-cream/40">
+                Chat #{chatRef} · saved so we honor the price Petty quoted
+              </p>
+            )}
             {msgs.length < 3 && (
               <div className="flex flex-wrap gap-2 pt-1">
                 {QUICK.map((q) => (
@@ -266,4 +279,11 @@ export default function Mascot() {
       )}
     </div>
   );
+}
+
+function makeRef() {
+  // no 0/O or 1/I so it's easy to read over the phone
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  return Array.from(bytes, (b) => chars[b % chars.length]).join("");
 }

@@ -12,8 +12,12 @@ export async function POST(req: Request) {
   }
 
   let messages: Msg[] = [];
+  let chatRef = "";
+  let page = "";
   try {
     const body = await req.json();
+    chatRef = typeof body?.ref === "string" && /^[A-Z0-9]{6}$/.test(body.ref) ? body.ref : "";
+    page = typeof body?.page === "string" ? body.page.slice(0, 200) : "";
     messages = (Array.isArray(body?.messages) ? body.messages : [])
       .filter(
         (m: Msg) =>
@@ -70,5 +74,23 @@ export async function POST(req: Request) {
   const reply: string =
     data?.choices?.[0]?.message?.content?.trim() ||
     "I'm speechless. Rare. Tap Call and we'll sort you out.";
+  // keep a copy so the owners can check what Petty quoted
+  if (chatRef) await saveChat(chatRef, messages[messages.length - 1].content, reply, page);
   return Response.json({ reply });
+}
+
+async function saveChat(ref: string, customer: string, petty: string, page: string) {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return;
+  try {
+    const res = await fetch(`${url}/rest/v1/rpc/log_chat`, {
+      method: "POST",
+      headers: { apikey: key, "Content-Type": "application/json" },
+      body: JSON.stringify({ ref, customer, petty, pg: page || null }),
+    });
+    if (!res.ok) console.error("chat log failed", res.status, await res.text().catch(() => ""));
+  } catch (e) {
+    console.error("chat log failed", e);
+  }
 }

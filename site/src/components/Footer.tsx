@@ -15,6 +15,7 @@ export default function Footer() {
         <div className="space-y-1">
           <p className="font-semibold text-cream">Get help</p>
           <a href={BUSINESS.phoneHref} className="block hover:text-gold-light">Call {BUSINESS.phoneDisplay}</a>
+          <a href={`mailto:${BUSINESS.email}`} className="block hover:text-gold-light">{BUSINESS.email}</a>
           <Link href="/request" className="block hover:text-gold-light">I&apos;m locked out</Link>
           <Link href="/authorize" className="block hover:text-gold-light">Sign service authorization</Link>
         </div>

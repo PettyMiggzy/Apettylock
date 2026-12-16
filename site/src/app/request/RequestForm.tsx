@@ -8,7 +8,7 @@ const noop = () => () => {};
 
 export default function RequestForm() {
   const [service, setService] = useState<ServiceKey>("car");
-  const [town, setTown] = useState("Indianapolis");
+  const [town, setTown] = useState("Indianapolis (inside I-465)");
   const [where, setWhere] = useState("");
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
@@ -108,8 +108,13 @@ export default function RequestForm() {
             onChange={(e) => setTown(e.target.value)}
             className="w-full rounded-xl bg-smoke px-3 py-3"
           >
-            <optgroup label="Core area">
+            <optgroup label="Inside I-465 (no trip fee)">
               {AREAS.core.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </optgroup>
+            <optgroup label="Outside I-465, up to 25 miles (+trip)">
+              {AREAS.near.map((t) => (
                 <option key={t}>{t}</option>
               ))}
             </optgroup>

@@ -32,7 +32,7 @@ const STEPS = [
 const FAQ = [
   {
     q: "Is $75 really the whole price?",
-    a: `Yes. A daytime car lockout in our core area is $${PRICES.car.base}, all-in. Nights, weekends and holidays add $${PRICES.afterHours}. Towns about 25–35 miles out add a $${PRICES.midTrip} trip, and 35–50 miles out add $${PRICES.farTrip}. We tell you the total before we come. If something about the job changes, we stop and ask before anything else happens.`,
+    a: `Yes. A daytime car lockout inside I-465 is $${PRICES.car.base}, all-in. Nights, weekends and holidays add $${PRICES.afterHours}. Outside I-465 adds a $${PRICES.nearTrip} trip, towns about 25–35 miles out add $${PRICES.midTrip}, and 35–50 miles out add $${PRICES.farTrip}. We tell you the total before we come. If something about the job changes, we stop and ask before anything else happens.`,
   },
   {
     q: "Why do you need my ID?",
@@ -48,7 +48,7 @@ const FAQ = [
   },
   {
     q: "Do you do semis and big trucks?",
-    a: `Yes. Semis, big rigs, box trucks, pickups, SUVs, vans and cars. If it has a door and you're locked out of it, we handle it. Semis and big rigs are $${PRICES.semi.base} all-in in our core area, with the same honest night and trip add-ons as everything else.`,
+    a: `Yes. Semis, big rigs, box trucks, pickups, SUVs, vans and cars. If it has a door and you're locked out of it, we handle it. Semis and big rigs are $${PRICES.semi.base} all-in inside I-465, with the same honest night and trip add-ons as everything else.`,
   },
   {
     q: "Do you do rekeys, new locks or car keys?",
@@ -177,6 +177,7 @@ export default function Home() {
                   <h3 className="font-display text-xl font-bold">Add-ons (the honest kind)</h3>
                   <ul className="mt-4 space-y-3 text-sm text-cream/80">
                     <li className="flex justify-between"><span>Nights 8pm–8am, weekends, holidays</span><b className="text-gold-light">+${PRICES.afterHours}</b></li>
+                    <li className="flex justify-between"><span>Outside I-465 (up to 25 mi)</span><b className="text-gold-light">+${PRICES.nearTrip}</b></li>
                     <li className="flex justify-between"><span>Towns 25–35 mi out</span><b className="text-gold-light">+${PRICES.midTrip}</b></li>
                     <li className="flex justify-between"><span>Towns 35–50 mi out</span><b className="text-gold-light">+${PRICES.farTrip}</b></li>
                     <li className="flex justify-between"><span>Kids or pets locked in</span><b className="text-right text-gold-light">front of the line, no night/weekend charge</b></li>
@@ -259,10 +260,14 @@ export default function Home() {
               Indy and <span className="gold-text">50 miles out</span>
             </h2>
             <p className="mt-2 text-cream/70">From downtown to the burbs. If you&apos;re close, we&apos;re closer.</p>
-            <div className="mt-8 grid gap-8 md:grid-cols-3">
+            <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
               <div>
-                <p className="text-sm font-semibold uppercase tracking-widest text-gold-light">Core area, no trip fee</p>
+                <p className="text-sm font-semibold uppercase tracking-widest text-gold-light">Inside I-465, no trip fee</p>
                 <p className="mt-3 leading-7 text-cream/85">{AREAS.core.join(" · ")}</p>
+              </div>
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-widest text-gold-light">Outside I-465, +${PRICES.nearTrip}</p>
+                <p className="mt-3 leading-7 text-cream/85">{AREAS.near.join(" · ")}</p>
               </div>
               <div>
                 <p className="text-sm font-semibold uppercase tracking-widest text-gold-light">25–35 mi, +${PRICES.midTrip}</p>

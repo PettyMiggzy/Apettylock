@@ -10,6 +10,7 @@ export const BUSINESS = {
   city: "Indianapolis, IN",
   radius: "50 miles",
   hours: "24/7",
+  email: "apettylocksmith@gmail.com",
   url: "https://apettylock-site.vercel.app",
 };
 
@@ -20,15 +21,19 @@ export const PRICES = {
   semi: { label: "Semi / big rig lockout", base: 125 },
   home: { label: "House lockout", base: 85 },
   afterHours: 35, // nights (8pm–8am), weekends, holidays
+  nearTrip: 15, // outside I-465, up to about 25 miles from downtown
   midTrip: 25, // roughly 25–35 miles out
   farTrip: 40, // roughly 35–50 miles out
 };
 
-export type Zone = "core" | "mid" | "far";
+export type Zone = "core" | "near" | "mid" | "far";
 
 export const AREAS = {
-  core: [
-    "Indianapolis",
+  // inside the I-465 loop: no trip fee
+  core: ["Indianapolis (inside I-465)", "Speedway", "Beech Grove", "Southport"],
+  // outside I-465 up to about 25 miles
+  near: [
+    "Indianapolis (outside I-465)",
     "Carmel",
     "Fishers",
     "Westfield",
@@ -39,8 +44,6 @@ export const AREAS = {
     "Plainfield",
     "Brownsburg",
     "Lawrence",
-    "Speedway",
-    "Beech Grove",
     "Whitestown",
     "McCordsville",
     "Mooresville",
@@ -72,6 +75,7 @@ export function isAfterHours(d = new Date()) {
 export function zoneOf(town: string): Zone {
   if (AREAS.far.includes(town)) return "far";
   if (AREAS.mid.includes(town)) return "mid";
+  if (AREAS.near.includes(town)) return "near";
   return "core";
 }
 
@@ -83,6 +87,7 @@ export function quote(
   // kids and pets never pay the night/weekend charge
   if (opts.afterHours && opts.kidOrPet) lines.push({ label: "Night / weekend (kid or pet, waived)", amount: 0 });
   else if (opts.afterHours) lines.push({ label: "Night / weekend", amount: PRICES.afterHours });
+  if (opts.zone === "near") lines.push({ label: "Trip, outside I-465", amount: PRICES.nearTrip });
   if (opts.zone === "mid") lines.push({ label: "Trip, 25–35 mi", amount: PRICES.midTrip });
   if (opts.zone === "far") lines.push({ label: "Trip, 35–50 mi", amount: PRICES.farTrip });
   return { lines, total: lines.reduce((s, l) => s + l.amount, 0) };

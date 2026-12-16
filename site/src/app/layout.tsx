@@ -45,6 +45,7 @@ const jsonLd = {
   slogan: BUSINESS.tagline,
   url: BUSINESS.url,
   telephone: BUSINESS.phoneHref.replace("tel:", ""),
+  email: BUSINESS.email,
   image: `${BUSINESS.url}/img/logo-hero.webp`,
   logo: `${BUSINESS.url}/icon-512.png`,
   priceRange: "$$",
@@ -58,7 +59,9 @@ const jsonLd = {
   geo: { "@type": "GeoCoordinates", latitude: 39.7684, longitude: -86.1581 },
   areaServed: [
     { "@type": "GeoCircle", geoMidpoint: { "@type": "GeoCoordinates", latitude: 39.7684, longitude: -86.1581 }, geoRadius: 80467 },
-    ...[...AREAS.core, ...AREAS.mid, ...AREAS.far].map((name) => ({ "@type": "City", name: `${name}, IN` })),
+    ...[...new Set([...AREAS.core, ...AREAS.near, ...AREAS.mid, ...AREAS.far].map((n) => n.replace(/ \(.*\)$/, "")))].map(
+      (name) => ({ "@type": "City", name: `${name}, IN` }),
+    ),
   ],
   hasOfferCatalog: {
     "@type": "OfferCatalog",
