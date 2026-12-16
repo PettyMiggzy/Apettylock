@@ -3,11 +3,10 @@
 export const BUSINESS = {
   name: "A Petty Locksmith",
   tagline: "We're petty. Our prices aren't.",
-  // TODO: replace with the new dedicated business line once it's set up.
-  phoneDisplay: "(317) 000-0000",
-  phoneHref: "tel:+13170000000",
-  smsHref: "sms:+13170000000",
-  phoneReady: false,
+  phoneDisplay: "(317) 883-7373",
+  phoneHref: "tel:+13178837373",
+  smsHref: "sms:+13178837373",
+  phoneReady: true,
   city: "Indianapolis, IN",
   radius: "50 miles",
   hours: "24/7",
